@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Collaborative Whiteboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-body">
+    <div class="auth-container">
+        <h2>Welcome Back</h2>
+        <form action="/login" method="post">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Login</button>
+        </form>
+        <p>Don't have an account? <a href="#" onclick="toggleRegister()">Register</a></p>
+    </div>
+
+    <div class="auth-container" id="register-container" style="display: none;">
+        <h2>Create Account</h2>
+        <form id="registerForm">
+            <div class="input-group">
+                <label for="reg-username">Username</label>
+                <input type="text" id="reg-username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" name="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Register</button>
+        </form>
+        <p>Already have an account? <a href="#" onclick="toggleRegister()">Login</a></p>
+    </div>
+
+    <script>
+        function toggleRegister() {
+            const loginContainer = document.querySelector('.auth-container:not(#register-container)');
+            const registerContainer = document.getElementById('register-container');
+            if (registerContainer.style.display === 'none') {
+                registerContainer.style.display = 'block';
+                loginContainer.style.display = 'none';
+            } else {
+                registerContainer.style.display = 'none';
+                loginContainer.style.display = 'block';
+            }
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (response.ok) {
+                    alert('Registration successful! Please login.');
+                    toggleRegister();
+                } else {
+                    const text = await response.text();
+                    alert('Registration failed: ' + text);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+
+</html>

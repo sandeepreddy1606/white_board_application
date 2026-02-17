@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Collaborative Whiteboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-body">
+    <nav class="navbar">
+        <div class="logo">Whiteboard App</div>
+        <div class="user-info">
+            <span id="welcome-msg">Welcome</span>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-actions">
+            <h1>My Whiteboards</h1>
+            <button onclick="createBoard()" class="btn-primary">Create New Board</button>
+        </div>
+
+        <div id="board-list" class="board-grid">
+            <!-- Boards will be loaded here -->
+            <div class="loading">Loading boards...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadBoards() {
+            try {
+                const userRes = await fetch('/api/me');
+                if (userRes.ok) {
+                    const user = await userRes.json();
+                    document.getElementById('welcome-msg').textContent = 'Welcome, ' + user.username;
+                }
+
+                const res = await fetch('/api/boards');
+                const boards = await res.json();
+                const list = document.getElementById('board-list');
+                list.innerHTML = '';
+
+                if (boards.length === 0) {
+                    list.innerHTML = '<p>No boards found. Create one!</p>';
+                    return;
+                }
+
+                boards.forEach(board => {
+                    const card = document.createElement('div');
+                    card.className = 'board-card';
+                    card.innerHTML = `
+                        <h3>${board.name}</h3>
+                        <p>Created: ${new Date(board.createdAt).toLocaleDateString()}</p>
+                        <a href="/board/${board.id}" class="btn-secondary">Open</a>
+                    `;
+                    list.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('board-list').innerText = 'Failed to load boards.';
+            }
+        }
+
+        async function createBoard() {
+            const name = prompt("Enter board name:");
+            if (!name) return;
+
+            try {
+                const res = await fetch('/api/boards', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                if (res.ok) {
+                    loadBoards();
+                } else {
+                    alert('Failed to create board');
+                }
+            } catch (err) {
+                alert('Error creating board');
+            }
+        }
+
+        loadBoards();
+    </script>
+</body>
+
+</html>

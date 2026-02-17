@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collaborative Whiteboard</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+
+<body>
+    <div id="sidebar">
+        <div class="brand">WB App</div>
+
+        <div class="tool-group">
+            <button class="tool-btn active" data-tool="pen" title="Pen">✏️</button>
+            <button class="tool-btn" data-tool="line" title="Line">📏</button>
+            <button class="tool-btn" data-tool="rect" title="Rectangle">⬜</button>
+            <button class="tool-btn" data-tool="circle" title="Circle">⭕</button>
+            <button class="tool-btn" data-tool="text" title="Text">T</button>
+            <button class="tool-btn" data-tool="eraser" title="Eraser">🧹</button>
+            <button class="tool-btn" onclick="document.getElementById('imageInput').click()" title="Image">🖼️</button>
+            <input type="file" id="imageInput" accept="image/*" style="display:none">
+        </div>
+
+        <div class="tool-properties">
+            <label>Color</label>
+            <input type="color" id="colorPicker" value="#000000">
+
+            <label>Size</label>
+            <input type="range" id="widthPicker" min="1" max="20" value="2">
+        </div>
+
+        <div class="actions">
+            <button id="undoBtn" class="btn-secondary full-width">Undo</button>
+            <button id="clearBtn" class="btn-danger full-width">Clear Board</button>
+            <a href="/dashboard.html" class="btn-secondary full-width"
+                style="text-align:center; margin-top:5px;">Dashboard</a>
+        </div>
+
+        <div id="owner-controls" style="display:none; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 10px;">
+            <label>Block User</label>
+            <input type="text" id="block-username" placeholder="Username" style="width: 100%; margin-bottom: 5px;">
+            <button id="blockBtn" class="btn-danger full-width">Block</button>
+        </div>
+
+        <div id="status-container">
+            <span id="status">Connecting...</span>
+        </div>
+    </div>
+    <canvas id="whiteboard"></canvas>
+    <script src="/app.js"></script>
+</body>
+
+</html>
